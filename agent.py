@@ -87,14 +87,25 @@ def main():
     #     )
     # )
 
-    response = client.models.generate_content(
-        model='gemini-3.5-flash-lite',
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=system_instruction
+    try:
+        response = client.models.generate_content(
+            model='gemini-3.5-flash-lite',
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                tools=[types.Tool(google_search=types.GoogleSearch())]
+            )
         )
-    )
-
+    except APIError as e:
+        print(f"[警告] 啟用 google_search 失敗（{e.code}），自動改為不使用 tools 重試：{e.message}")
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+            ),
+          )
+    
     # 6. 儲存檔案，檔名加上主題標籤方便辨識
     os.makedirs("reports", exist_ok=True)
     today_str = datetime.date.today().strftime("%Y-%m-%d")
