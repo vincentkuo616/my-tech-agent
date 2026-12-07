@@ -3,6 +3,7 @@ import datetime
 from zoneinfo import ZoneInfo  # Python 3.9+ 內建時區庫
 from google import genai
 from google.genai import types
+from google.genai.errors import APIError
 
 def get_target_domain():
     """根據台灣當前時間或手動輸入，決定今天要研究的領域"""
